@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengenalan Huruf</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #a8e6cf, #dcedc1);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 { color: #2e7d32; margin: 0; }
+    .back-btn {
+      background: #fff;
+      color: #2e7d32;
+      border: 2px solid #2e7d32;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      background: white;
+      border: 2px solid #4caf50;
+      color: #4caf50;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .mode-btn.active {
+      background: #4caf50;
+      color: white;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+      gap: 10px;
+      max-width: 700px;
+      margin: 0 auto 20px;
+    }
+    .letter {
+      background: white;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 0;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #2e7d32;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      transition: 0.2s;
+    }
+    .letter:hover {
+      transform: translateY(-3px);
+      background: #fff59d;
+    }
+    .letter.active {
+      background: #ffeb3b;
+      transform: scale(1.1);
+    }
+    .display {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      max-width: 500px;
+      margin: 0 auto;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      min-height: 200px;
+    }
+    .big-letter {
+      font-size: 6rem;
+      color: #ff6b6b;
+      font-weight: bold;
+      margin: 0;
+      line-height: 1;
+    }
+    .example-word {
+      font-size: 2rem;
+      color: #333;
+      margin: 15px 0 5px;
+    }
+    .emoji {
+      font-size: 4rem;
+      margin: 10px 0;
+    }
+    .speak-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+    .speak-btn:hover { background: #e55a5a; }
+    .hint {
+      color: #888;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <button class="back-btn" onclick="location.href='index.html'">← Kembali</button>
+    <h1>Pengenalan Huruf</h1>
+    <p style="color:#555;">Klik huruf untuk mendengar suaranya 🔊</p>
+  </div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" data-mode="upper">Huruf Besar (A-Z)</button>
+    <button class="mode-btn" data-mode="lower">Huruf Kecil (a-z)</button>
+  </div>
+
+  <div class="grid" id="letterGrid"></div>
+
+  <div class="display" id="display">
+    <p class="hint">👆 Pilih salah satu huruf di atas</p>
+  </div>
+
+  <script>
+    // Data huruf + contoh kata + emoji
+    const letterData = {
+      'A': { word: 'Apel', emoji: '🍎' },
+      'B': { word: 'Bola', emoji: '⚽' },
+      'C': { word: 'Ceri', emoji: '🍒' },
+      'D': { word: 'Durian', emoji: '🥑' },
+      'E': { word: 'Es Krim', emoji: '🍦' },
+      'F': { word: 'Foto', emoji: '📷' },
+      'G': { word: 'Gajah', emoji: '🐘' },
+      'H': { word: 'Harimau', emoji: '🐯' },
+      'I': { word: 'Ikan', emoji: '🐟' },
+      'J': { word: 'Jeruk', emoji: '🍊' },
+      'K': { word: 'Kucing', emoji: '🐱' },
+      'L': { word: 'Lebah', emoji: '🐝' },
+      'M': { word: 'Mangga', emoji: '🥭' },
+      'N': { word: 'Nanas', emoji: '🍍' },
+      'O': { word: 'Onta', emoji: '🐫' },
+      'P': { word: 'Pisang', emoji: '🍌' },
+      'Q': { word: 'Quran', emoji: '📖' },
+      'R': { word: 'Rubah', emoji: '🦊' },
+      'S': { word: 'Semangka', emoji: '🍉' },
+      'T': { word: 'Topi', emoji: '🎩' },
+      'U': { word: 'Ular', emoji: '🐍' },
+      'V': { word: 'Violin', emoji: '🎻' },
+      'W': { word: 'Wortel', emoji: '🥕' },
+      'X': { word: 'Xilofon', emoji: '🎹' },
+      'Y': { word: 'Yoyo', emoji: '🪀' },
+      'Z': { word: 'Zebra', emoji: '🦓' }
+    };
+
+    let currentMode = 'upper';
+    let currentLetter = null;
+    let idVoice = null;
+
+    // Load suara bahasa Indonesia
+    function loadVoices() {
+      const voices = speechSynthesis.getVoices();
+      // Cari suara Indonesia, fallback ke default
+      idVoice = voices.find(v => v.lang === 'id-ID') 
+             || voices.find(v => v.lang.startsWith('id'))
+             || voices[0];
+    }
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    // Fungsi bicara
+    function speak(text) {
+      speechSynthesis.cancel(); // stop suara sebelumnya
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.rate = 0.85;   // agak pelan biar anak paham
+      utter.pitch = 1.1;   // sedikit tinggi, ramah anak
+      if (idVoice) utter.voice = idVoice;
+      speechSynthesis.speak(utter);
+    }
+
+    // Render grid huruf
+    function renderGrid() {
+      const grid = document.getElementById('letterGrid');
+      grid.innerHTML = '';
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      letters.forEach(l => {
+        const display = currentMode === 'upper' ? l : l.toLowerCase();
+        const btn = document.createElement('button');
+        btn.className = 'letter';
+        btn.textContent = display;
+        btn.onclick = () => selectLetter(l, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    // Pilih huruf
+    function selectLetter(letter, btn) {
+      // Highlight tombol
+      document.querySelectorAll('.letter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLetter = letter;
+
+      const data = letterData[letter];
+      const displayLetter = currentMode === 'upper' ? letter : letter.toLowerCase();
+      const display = document.getElementById('display');
+      display.innerHTML = `
+        <p class="big-letter">${displayLetter}</p>
+        <p class="example-word">${data.word}</p>
+        <div class="emoji">${data.emoji}</div>
+        <button class="speak-btn" onclick="speakLetterAndWord()">🔊 Dengarkan</button>
+      `;
+      // Otomatis bunyi saat dipilih
+      speakLetterAndWord();
+    }
+
+    // Bicara huruf + kata
+    function speakLetterAndWord() {
+      if (!currentLetter) return;
+      const data = letterData[currentLetter];
+      const letterName = currentMode === 'upper' ? currentLetter : currentLetter.toLowerCase();
+      // Jeda kecil antara huruf dan kata
+      speak(`${letterName}. ${data.word}`);
+    }
+
+    // Mode toggle
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        renderGrid();
+        // Reset display
+        document.getElementById('display').innerHTML = '<p class="hint">👆 Pilih salah satu huruf di atas</p>';
+        currentLetter = null;
+      };
+    });
+
+    // Inisialisasi
+    renderGrid();
+  </script>
+</body>
+</html>
