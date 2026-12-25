@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belajar Suku Kata</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 { color: #d84315; margin: 0; }
+    .back-btn {
+      background: #fff;
+      color: #d84315;
+      border: 2px solid #d84315;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+    .section {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .section h2 {
+      color: #d84315;
+      margin-top: 0;
+      font-size: 1.3rem;
+    }
+    .letter-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .letter-btn {
+      background: #fff;
+      border: 2px solid #ffb74d;
+      color: #d84315;
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .letter-btn.selected {
+      background: #ff9800;
+      color: white;
+      border-color: #f57c00;
+      transform: scale(1.1);
+    }
+    .letter-btn:hover {
+      background: #ffe0b2;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .control-btn {
+      background: #ff9800;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      transition: 0.2s;
+    }
+    .control-btn:hover {
+      background: #f57c00;
+      transform: translateY(-2px);
+    }
+    .control-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .syllable-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .syllable-card {
+      background: linear-gradient(135deg, #fff9c4, #fff176);
+      border: none;
+      border-radius: 15px;
+      padding: 20px 10px;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #d84315;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: 0.2s;
+    }
+    .syllable-card:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+    .syllable-card.speaking {
+      background: linear-gradient(135deg, #ffcc80, #ffa726);
+      animation: pulse 0.5s;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .word-display {
+      background: linear-gradient(135deg, #c8e6c9, #a5d6a7);
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .word-text {
+      font-size: 3rem;
+      color: #2e7d32;
+      font-weight: bold;
+      margin: 0;
+      letter-spacing: 5px;
+    }
+    .word-syllables {
+      font-size: 1.2rem;
+      color: #555;
+      margin-top: 10px;
+    }
+    .hint {
+      text-align: center;
+      color: #888;
+      font-style: italic;
+      margin: 20px 0;
+    }
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      justify-content: center;
+      margin: 15px 0;
+    }
+    .slider {
+      width: 200px;
+    }
+    .slider-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #d84315;
+      min-width: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <button class="back-btn" onclick="location.href='index.html'">← Kembali</button>
+    <h1>Belajar Suku Kata</h1>
+    <p style="color:#555;">Pilih huruf dan dengarkan suku katanya! 🔊</p>
+  </div>
+
+  <!-- Pilihan Konsonan -->
+  <div class="section">
+    <h2>1. Pilih Huruf Konsonan</h2>
+    <div class="letter-grid" id="consonantGrid"></div>
+  </div>
+
+  <!-- Pilihan Vokal -->
+  <div class="section">
+    <h2>2. Pilih Huruf Vokal</h2>
+    <div class="letter-grid" id="vowelGrid"></div>
+  </div>
+
+  <!-- Jumlah Suku Kata -->
+  <div class="section">
+    <h2>3. Jumlah Suku Kata per Kata</h2>
+    <div class="slider-container">
+      <span>Pilih:</span>
+      <input type="range" min="2" max="5" value="3" class="slider" id="syllableCount">
+      <span class="slider-value" id="countDisplay">3</span>
+    </div>
+  </div>
+
+  <!-- Tombol Kontrol -->
+  <div class="controls">
+    <button class="control-btn" onclick="generateSyllables()">✨ Generate Suku Kata</button>
+    <button class="control-btn" onclick="generateRandomWord()">🎲 Acak Kata</button>
+  </div>
+
+  <!-- Display Suku Kata -->
+  <div class="section">
+    <h2>Suku Kata</h2>
+    <div id="syllableContainer">
+      <p class="hint">Pilih huruf di atas lalu klik "Generate Suku Kata"</p>
+    </div>
+  </div>
+
+  <!-- Display Kata -->
+  <div class="section" id="wordSection" style="display:none;">
+    <h2>Kata yang Dibentuk</h2>
+    <div class="word-display">
+      <p class="word-text" id="wordText">-</p>
+      <p class="word-syllables" id="wordSyllables">-</p>
+      <button class="control-btn" onclick="speakWord()" style="margin-top:15px;">🔊 Dengarkan Kata</button>
+    </div>
+  </div>
+
+  <script>
+    const consonants = 'BCDFGHJKLMNPRSTVWXYZ'.split('');
+    const vowels = 'AIUEO'.split('');
+    
+    let selectedConsonants = new Set();
+    let selectedVowels = new Set();
+    let generatedSyllables = [];
+    let currentWord = '';
+    let currentWordSyllables = [];
+    let idVoice = null;
+
+    // Load suara
+    function loadVoices() {
+      const voices = speechSynthesis.getVoices();
+      idVoice = voices.find(v => v.lang === 'id-ID') 
+             || voices.find(v => v.lang.startsWith('id'))
+             || voices[0];
+    }
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    // Fungsi bicara anime-style
+    function speak(text, isWord = false) {
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      
+      // Anime-style: tinggi, ceria, cepat sedikit
+      utter.pitch = isWord ? 1.6 : 1.8;  // lebih tinggi untuk suku kata
+      utter.rate = isWord ? 0.95 : 1.0;
+      utter.volume = 1.0;
+      
+      if (idVoice) utter.voice = idVoice;
+      speechSynthesis.speak(utter);
+    }
+
+    // Render grid konsonan
+    function renderConsonants() {
+      const grid = document.getElementById('consonantGrid');
+      grid.innerHTML = '';
+      consonants.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'letter-btn';
+        btn.textContent = c;
+        btn.onclick = () => toggleConsonant(c, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    // Render grid vokal
+    function renderVowels() {
+      const grid = document.getElementById('vowelGrid');
+      grid.innerHTML = '';
+      vowels.forEach(v => {
+        const btn = document.createElement('button');
+        btn.className = 'letter-btn';
+        btn.textContent = v;
+        btn.onclick = () => toggleVowel(v, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    // Toggle konsonan
+    function toggleConsonant(letter, btn) {
+      if (selectedConsonants.has(letter)) {
+        selectedConsonants.delete(letter);
+        btn.classList.remove('selected');
+      } else {
+        selectedConsonants.add(letter);
+        btn.classList.add('selected');
+      }
+    }
+
+    // Toggle vokal
+    function toggleVowel(letter, btn) {
+      if (selectedVowels.has(letter)) {
+        selectedVowels.delete(letter);
+        btn.classList.remove('selected');
+      } else {
+        selectedVowels.add(letter);
+        btn.classList.add('selected');
+      }
+    }
+
+    // Generate suku kata
+    function generateSyllables() {
+      if (selectedConsonants.size === 0 || selectedVowels.size === 0) {
+        alert('Pilih minimal 1 konsonan dan 1 vokal!');
+        return;
+      }
+
+      generatedSyllables = [];
+      selectedConsonants.forEach(c => {
+        selectedVowels.forEach(v => {
+          generatedSyllables.push(c.toLowerCase() + v.toLowerCase());
+        });
+      });
+
+      // Shuffle
+      generatedSyllables.sort(() => Math.random() - 0.5);
+
+      renderSyllables();
+    }
+
+    // Render suku kata
+    function renderSyllables() {
+      const container = document.getElementById('syllableContainer');
+      container.innerHTML = '<div class="syllable-grid" id="syllableGrid"></div>';
+      const grid = document.getElementById('syllableGrid');
+
+      generatedSyllables.forEach(syl => {
+        const card = document.createElement('button');
+        card.className = 'syllable-card';
+        card.textContent = syl;
+        card.onclick = () => {
+          card.classList.add('speaking');
+          speak(syl);
+          setTimeout(() => card.classList.remove('speaking'), 500);
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // Generate kata random
+    function generateRandomWord() {
+      if (generatedSyllables.length === 0) {
+        alert('Generate suku kata dulu!');
+        return;
+      }
+
+      const count = parseInt(document.getElementById('syllableCount').value);
+      currentWordSyllables = [];
+      
+      for (let i = 0; i < count; i++) {
+        const randomIndex = Math.floor(Math.random() * generatedSyllables.length);
+        currentWordSyllables.push(generatedSyllables[randomIndex]);
+      }
+
+      currentWord = currentWordSyllables.join('');
+      
+      document.getElementById('wordText').textContent = currentWord.toUpperCase();
+      document.getElementById('wordSyllables').textContent = currentWordSyllables.join(' - ');
+      document.getElementById('wordSection').style.display = 'block';
+      
+      speakWord();
+    }
+
+    // Bicara kata
+    function speakWord() {
+      speak(currentWord, true);
+    }
+
+    // Slider update
+    document.getElementById('syllableCount').oninput = function() {
+      document.getElementById('countDisplay').textContent = this.value;
+    };
+
+    // Init
+    renderConsonants();
+    renderVowels();
+  </script>
+</body>
+</html>
